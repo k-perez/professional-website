@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { studentResources } from '../data/student-resources.js';
+---
+
+<BaseLayout
+  title="Student Resources"
+  description="Scholarships and summer research programs Karen I. Perez recommends as a place for students to start."
+>
+  <PageHeader title="Student Resources" />
+
+  <section class="page-section resources-page">
+    <p>
+      I’ve benefited from scholarships, summer research programs, and mentors throughout my education. I put this list together for students looking for a place to start.
+    </p>
+
+    {
+      studentResources.map((section) => (
+        <>
+        <h2 id={section.id}>{section.title}</h2>
+        {section.intro && <p>{section.intro}</p>}
+        <ul class="resource-list">
+          {section.items.map((item) => (
+            <li class={item.logo ? 'has-logo' : undefined}>
+              <div class="resource-copy">
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  {item.name}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+                <p>{item.description}</p>
+                <p class="resource-for">For {item.audience}</p>
+                {item.note && <p class="resource-note">{item.note}</p>}
+              </div>
+              {item.logo && (
+                <span class:list={['resource-logo', item.logoOnDark && 'on-dark']}>
+                  <img src={item.logo} alt="" />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        </>
+      ))
+    }
+  </section>
+</BaseLayout>

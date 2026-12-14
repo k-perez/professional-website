@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CitationList from '../components/CitationList.astro';
+import { publications } from '../data/site.js';
+
+const firstAuthor = publications.filter((item) => item.group === 'first');
+const secondAuthor = publications.filter((item) => item.group === 'second');
+const coauthor = publications.filter((item) => item.group === 'coauthor');
+const notes = publications.filter((item) => item.group === 'note');
+---
+
+<BaseLayout
+  title="Research"
+  description="Research by Karen I. Perez: pulsar and technosignature searches, and a PyTorch CUDA imaging pipeline for the Allen Telescope Array."
+>
+  <PageHeader title="Research" />
+
+  <section class="page-section research-page">
+    <div class="research-intro">
+      <div>
+        <p>
+          As the William J. Welch Postdoctoral Fellow at the SETI Institute and a visiting postdoctoral scholar at Steward Observatory, I am developing a real-time GPU-accelerated interferometric imaging pipeline and conducting searches for pulsars, radio transients, and technosignatures.
+        </p>
+        <p>
+          My research spans radio, X-ray, and optical astronomy, including radio interferometry, pulsar searches and timing, binary orbital modeling, multiwavelength studies of compact objects, and technosignature surveys.
+        </p>
+        <p>
+          My publications, preprints, and research notes are listed below and can also be found through <a href="https://ui.adsabs.harvard.edu/search/q=author%3A%22Perez%2C%20Karen%20I%22%20collection%3Aastronomy"><strong>NASA ADS</strong></a> and <a href="https://scholar.google.com/scholar?q=author%3A%22Karen+I.+Perez%22+astronomy"><strong>Google Scholar</strong></a>.
+        </p>
+      </div>
+      <figure>
+        <img
+          src="/images/papers/gc-gbt-press.jpg"
+          alt="Artist’s impression of the Green Bank Telescope beneath the Milky Way, with an inset of the black hole at the Galactic Center and a bright pulsar candidate."
+          width="1280"
+          height="720"
+          loading="eager"
+          decoding="async"
+        />
+        <figcaption>Artist’s impression of the Green Bank Telescope gathering data on the center of the Milky Way. The inset shows the black hole at the Galaxy’s center and a nearby pulsar candidate, which is unconfirmed. Credit: Danielle Futselaar / Breakthrough Listen.</figcaption>
+      </figure>
+    </div>
+
+    <h2>First-author papers</h2>
+    <CitationList items={firstAuthor} />
+
+    <h2>Second-author papers</h2>
+    <CitationList items={secondAuthor} />
+
+    <h2>Selected papers with collaborators</h2>
+    <CitationList items={coauthor} />
+
+    <h2>Research Notes of the AAS</h2>
+    <CitationList items={notes} />
+  </section>
+</BaseLayout>

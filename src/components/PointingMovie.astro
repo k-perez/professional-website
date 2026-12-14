@@ -1,0 +1,39 @@
+---
+const { movie } = Astro.props;
+const { width, height } = movie.frames[0];
+---
+
+<figure class="pointing-movie" style={`--frames:${movie.frames.length}; --hold:2.8s`}>
+  <div class="pointing-readout">
+    {
+      movie.frames.map((frame, index) => (
+        <p class="pointing-label" style={`--i:${index}`} aria-hidden="true">
+          {frame.label}
+        </p>
+      ))
+    }
+  </div>
+  <div class="pointing-stage" style={`aspect-ratio: ${width} / ${height}`}>
+    {
+      movie.frames.map((frame, index) => (
+        <img
+          class="pointing-frame"
+          style={`--i:${index}`}
+          src={frame.src}
+          alt={index === 0 ? movie.alt : ''}
+          width={frame.width}
+          height={frame.height}
+          loading="lazy"
+          decoding="async"
+        />
+      ))
+    }
+  </div>
+  <button type="button" class="pointing-pause" aria-pressed="false">Pause</button>
+  <figcaption>
+    {movie.caption}{' '}
+    <a href={movie.source.href} target="_blank" rel="noopener noreferrer">
+      {movie.source.label}<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </figcaption>
+</figure>

@@ -1,0 +1,9 @@
+---
+const { eyebrow, title, lede, compact = false } = Astro.props;
+---
+
+<header class:list={['page-header', compact && 'page-header-compact']}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1>{title}</h1>
+  {lede && <p class="lede">{lede}</p>}
+</header>

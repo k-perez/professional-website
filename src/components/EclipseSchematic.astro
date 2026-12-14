@@ -1,0 +1,306 @@
+<figure class="frame frame-center eclipse-schematic">
+  <div
+    class="eclipse-stage"
+    tabindex="0"
+    role="application"
+    aria-label="Schematic of the pulsar and companion orbiting their shared center of mass. Drag to turn the view. Arrow keys turn it as well. Double-click to return to Earth’s line of sight."
+  >
+    <svg viewBox="0 0 720 400" aria-hidden="true">
+      <g class="eclipse-orbit"></g>
+      <g class="eclipse-spokes"></g>
+      <g class="eclipse-scene"></g>
+      <g class="eclipse-labels"></g>
+    </svg>
+  </div>
+  <p class="eclipse-hint">Drag to turn the view. Double-click to return to Earth.</p>
+  <figcaption>
+    Schematic of the pulsar and its companion orbiting the black dot, their shared center of mass, drawn from Earth’s line of sight. The pulsar is the heavier star, so the companion traces the larger orbit. Phase marks follow the pulsar’s orbit. Phase 0 and phase 1.0 are the same place, on the side closer to Earth. Phase 0.5 is the far side, where the companion and the material around it can block the radio beam. Sizes, orbits, and spin are not to scale, and this does not show how long the pulses were blocked.
+  </figcaption>
+</figure>
+
+<script>
+  const stage = document.querySelector('.eclipse-stage');
+  if (stage) {
+    const svg = stage.querySelector('svg');
+    const orbitLayer = svg.querySelector('.eclipse-orbit');
+    const spokeLayer = svg.querySelector('.eclipse-spokes');
+    const sceneLayer = svg.querySelector('.eclipse-scene');
+    const labelLayer = svg.querySelector('.eclipse-labels');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const cx = 340;
+    const cy = 178;
+    const px = 560;
+    const pulsarR = 0.36;
+    const companionR = 1.02;
+    const starR = 0.64;
+    const windR = 0.82;
+    const beamLen = 0.55;
+    const dist = 4.8;
+    const phases = [
+      { phase: 0, label: '0 / 1.0' },
+      { phase: 0.25, label: '0.25' },
+      { phase: 0.5, label: '0.5' },
+      { phase: 0.75, label: '0.75' },
+    ];
+
+    let azimuth = 0;
+    let elevation = 0.42;
+    let drag = null;
+
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+    const mul = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
+    const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+    const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+    const cross = (a, b) => ({
+      x: a.y * b.z - a.z * b.y,
+      y: a.z * b.x - a.x * b.z,
+      z: a.x * b.y - a.y * b.x,
+    });
+    const norm = (a) => {
+      const length = Math.hypot(a.x, a.y, a.z) || 1;
+      return mul(a, 1 / length);
+    };
+    const onOrbit = (phase, radius) => {
+      const angle = phase * Math.PI * 2;
+      return { x: radius * Math.cos(angle), y: radius * Math.sin(angle), z: 0 };
+    };
+    const ringPath = (radius, cam) =>
+      Array.from({ length: 96 }, (_, index) => {
+        const point = project(onOrbit(index / 96, radius), cam);
+        return `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`;
+      }).join(' ');
+
+    const camera = () => {
+      const pos = {
+        x: dist * Math.cos(elevation) * Math.cos(azimuth),
+        y: dist * Math.cos(elevation) * Math.sin(azimuth),
+        z: dist * Math.sin(elevation),
+      };
+      const forward = norm(mul(pos, -1));
+      const upRef = Math.abs(forward.z) > 0.92 ? { x: 0, y: 1, z: 0 } : { x: 0, y: 0, z: 1 };
+      const right = norm(cross(upRef, forward));
+      const up = cross(forward, right);
+      return { pos, forward, right, up };
+    };
+
+    const project = (point, cam) => {
+      const rel = sub(point, cam.pos);
+      const depth = dot(rel, cam.forward);
+      const scale = px / Math.max(0.35, depth);
+      return {
+        x: cx + dot(rel, cam.right) * scale,
+        y: cy - dot(rel, cam.up) * scale,
+        depth,
+        scale,
+      };
+    };
+
+    const screenRadius = (radius, depth) => (radius * px) / Math.max(0.35, depth);
+
+    const blockedFromEarth = (pulsar, companion) =>
+      pulsar.x < companion.x && Math.hypot(pulsar.y - companion.y, pulsar.z - companion.z) < windR;
+
+    const draw = (now) => {
+      const phase = reduce ? 0.5 : (now / 16000) % 1;
+      const spin = reduce ? -0.6 : now / 420;
+      const cam = camera();
+      const bary = project({ x: 0, y: 0, z: 0 }, cam);
+      const pulsar = onOrbit(phase, pulsarR);
+      const companion = onOrbit(phase + 0.5, companionR);
+      const starDepth = project(companion, cam);
+      const starScreen = screenRadius(starR, starDepth.depth);
+      const pulsarScreen = project(pulsar, cam);
+      const pulsarBehind = pulsarScreen.depth > starDepth.depth + 0.02;
+      const covered =
+        pulsarBehind &&
+        Math.hypot(pulsarScreen.x - starDepth.x, pulsarScreen.y - starDepth.y) < starScreen * 0.98;
+      const pulsesOn = !blockedFromEarth(pulsar, companion);
+
+      const spokes = phases
+        .map(({ phase: mark }) => {
+          const inner = project(onOrbit(mark, 0.05), cam);
+          const outer = project(onOrbit(mark, pulsarR), cam);
+          return `<line x1="${inner.x.toFixed(1)}" y1="${inner.y.toFixed(1)}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" />`;
+        })
+        .join('');
+
+      orbitLayer.innerHTML = `<path d="${ringPath(companionR, cam)} Z" fill="none" stroke="#d9d9d4" stroke-width="1.5" /><path d="${ringPath(pulsarR, cam)} Z" fill="none" stroke="#8a8a86" stroke-width="1.5" />`;
+      spokeLayer.innerHTML = spokes;
+
+      const tilt = (20 * Math.PI) / 180;
+      const axis = norm({ x: Math.sin(tilt), y: 0, z: Math.cos(tilt) });
+      const axisRef = Math.abs(axis.z) > 0.9 ? { x: 0, y: 1, z: 0 } : { x: 0, y: 0, z: 1 };
+      const spinEast = norm(cross(axis, axisRef));
+      const spinNorth = cross(axis, spinEast);
+      const beamAngle = (18 * Math.PI) / 180;
+      const beamUnit = (sign) =>
+        norm(
+          mul(
+            add(
+              mul(axis, Math.cos(beamAngle)),
+              add(
+                mul(spinEast, Math.sin(beamAngle) * Math.cos(spin)),
+                mul(spinNorth, Math.sin(beamAngle) * Math.sin(spin)),
+              ),
+            ),
+            sign,
+          ),
+        );
+      const beam = (sign) => {
+        const beamDir = beamUnit(sign);
+        const apex = project(pulsar, cam);
+        const far = project(add(pulsar, mul(beamDir, beamLen)), cam);
+        let dx = far.x - apex.x;
+        let dy = far.y - apex.y;
+        const span = Math.hypot(dx, dy);
+        if (span < 1) {
+          dx = 0;
+          dy = sign;
+        }
+        const reach = Math.max(span, 78);
+        const ux = dx / (span || 1);
+        const uy = dy / (span || 1);
+        const endX = apex.x + ux * reach;
+        const endY = apex.y + uy * reach;
+        const sideX = -uy;
+        const sideY = ux;
+        const neck = 4;
+        const mouth = reach * 0.34;
+        const cap = mouth * 0.42;
+        const cone = [
+          [apex.x + sideX * neck, apex.y + sideY * neck],
+          [endX + sideX * mouth, endY + sideY * mouth],
+          [endX - sideX * mouth, endY - sideY * mouth],
+          [apex.x - sideX * neck, apex.y - sideY * neck],
+        ]
+          .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
+          .join(' ');
+        const rim = Array.from({ length: 20 }, (_, index) => {
+          const angle = (index / 20) * Math.PI * 2;
+          const x = endX + sideX * mouth * Math.cos(angle) + ux * cap * Math.sin(angle);
+          const y = endY + sideY * mouth * Math.cos(angle) + uy * cap * Math.sin(angle);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        return `<polygon points="${cone}" fill="#233E80" opacity="0.2" /><polygon points="${rim}" fill="#233E80" fill-opacity="0.1" stroke="#233E80" stroke-width="1.25" opacity="0.75" />`;
+      };
+      const axisEnds = [-0.22, 0.28].map((distance) => project(add(pulsar, mul(axis, distance)), cam));
+      const axisLine = `<line x1="${axisEnds[0].x.toFixed(1)}" y1="${axisEnds[0].y.toFixed(1)}" x2="${axisEnds[1].x.toFixed(1)}" y2="${axisEnds[1].y.toFixed(1)}" stroke="#233E80" stroke-width="1.25" opacity="0.55" />`;
+
+      const outwardBeam = beamUnit(beamUnit(1).x > beamUnit(-1).x ? 1 : -1);
+      const pulseMarks =
+        pulsesOn && outwardBeam.x > 0.2
+          ? [0, 0.33, 0.66]
+              .map((offset) => {
+                const travel = (now / 2200 + offset) % 1;
+                const point = project(add(pulsar, mul(outwardBeam, 0.28 + travel * 1.15)), cam);
+                return `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="3.2" fill="#233E80" opacity="${(0.85 * (1 - travel)).toFixed(2)}" />`;
+              })
+              .join('')
+          : '';
+
+      const star = `
+        <circle cx="${starDepth.x.toFixed(1)}" cy="${starDepth.y.toFixed(1)}" r="${screenRadius(windR, starDepth.depth).toFixed(1)}" fill="#e7c4a2" opacity="0.28" />
+        <circle cx="${starDepth.x.toFixed(1)}" cy="${starDepth.y.toFixed(1)}" r="${starScreen.toFixed(1)}" fill="#e09a52" />
+        <circle cx="${(starDepth.x - starScreen * 0.28).toFixed(1)}" cy="${(starDepth.y - starScreen * 0.28).toFixed(1)}" r="${(starScreen * 0.32).toFixed(1)}" fill="#f3d3b0" opacity="0.85" />
+      `;
+      const pulsarMark = covered
+        ? ''
+        : `<circle cx="${pulsarScreen.x.toFixed(1)}" cy="${pulsarScreen.y.toFixed(1)}" r="5.5" fill="#233E80" /><circle cx="${pulsarScreen.x.toFixed(1)}" cy="${pulsarScreen.y.toFixed(1)}" r="2" fill="#ffffff" />`;
+      const baryMark = `<circle cx="${bary.x.toFixed(1)}" cy="${bary.y.toFixed(1)}" r="3" fill="#171717" />`;
+      const beams = `${axisLine}${beam(1)}${beam(-1)}`;
+      const pulsarLayer = `${beams}${pulsarMark}${pulseMarks}`;
+      sceneLayer.innerHTML = [
+        { depth: bary.depth, html: baryMark },
+        { depth: pulsarScreen.depth, html: pulsarLayer },
+        { depth: starDepth.depth, html: star },
+      ]
+        .sort((a, b) => b.depth - a.depth)
+        .map((part) => part.html)
+        .join('');
+
+      const windScreen = screenRadius(windR, starDepth.depth);
+      const phasePoints = [];
+      const labels = phases
+        .map(({ phase: mark, label }) => {
+          const point = project(onOrbit(mark, companionR + 0.52), cam);
+          let x = point.x;
+          let y = point.y;
+          const dx = x - starDepth.x;
+          const dy = y - starDepth.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < windScreen + 14) {
+            const outward = distance || 1;
+            x = starDepth.x + (dx / outward) * (windScreen + 18);
+            y = starDepth.y + (dy / outward) * (windScreen + 18);
+          }
+          phasePoints.push({ x, y });
+          return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#52525b" font-family="Source Sans 3, sans-serif" font-size="14">${label}</text>`;
+        })
+        .join('');
+
+      const companionBase = Math.atan2(starDepth.y - bary.y, starDepth.x - bary.x);
+      const companionLabel = [0, 0.7, -0.7, 1.2, -1.2, 1.7, -1.7].reduce((best, extra) => {
+        const reach = windScreen + 18;
+        const x = starDepth.x + Math.cos(companionBase + extra) * reach;
+        const y = starDepth.y + Math.sin(companionBase + extra) * reach;
+        if (x < 70 || x > 650 || y < 18 || y > 372) return best;
+        const clearance = Math.min(...phasePoints.map((point) => Math.hypot(point.x - x, point.y - y)));
+        return !best || clearance > best.clearance ? { x, y, clearance } : best;
+      }, null) || {
+        x: starDepth.x,
+        y: Math.min(372, starDepth.y + windScreen + 18),
+      };
+      const earthNear = project({ x: 2.15, y: 0, z: 0 }, cam);
+      const earthFar = project({ x: 2.85, y: 0, z: 0 }, cam);
+      const fromEarth = cam.pos.x / Math.hypot(cam.pos.x, cam.pos.y, cam.pos.z) > 0.86;
+      const earthMark = fromEarth
+        ? ''
+        : `<line x1="${earthNear.x.toFixed(1)}" y1="${earthNear.y.toFixed(1)}" x2="${earthFar.x.toFixed(1)}" y2="${earthFar.y.toFixed(1)}" stroke="#52525b" stroke-width="1.25" />
+           <text x="${earthFar.x.toFixed(1)}" y="${(earthFar.y - 8).toFixed(1)}" text-anchor="middle" fill="#52525b" font-family="Source Sans 3, sans-serif" font-size="14">to Earth</text>`;
+      labelLayer.innerHTML = `
+        ${labels}
+        ${earthMark}
+        <text x="${companionLabel.x.toFixed(1)}" y="${(companionLabel.y + 4).toFixed(1)}" text-anchor="middle" fill="#52525b" font-family="Source Sans 3, sans-serif" font-size="14">companion star</text>
+      `;
+
+      requestAnimationFrame(draw);
+    };
+
+    stage.addEventListener('pointerdown', (event) => {
+      drag = { x: event.clientX, y: event.clientY, azimuth, elevation };
+      stage.setPointerCapture(event.pointerId);
+      stage.classList.add('is-dragging');
+    });
+    stage.addEventListener('pointermove', (event) => {
+      if (!drag) return;
+      azimuth = drag.azimuth - (event.clientX - drag.x) * 0.008;
+      elevation = clamp(drag.elevation + (event.clientY - drag.y) * 0.006, -1.05, 1.05);
+    });
+    const endDrag = () => {
+      drag = null;
+      stage.classList.remove('is-dragging');
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('dblclick', () => {
+      azimuth = 0;
+      elevation = 0.42;
+    });
+    stage.addEventListener('keydown', (event) => {
+      const step = event.shiftKey ? 0.18 : 0.08;
+      if (event.key === 'ArrowLeft') azimuth += step;
+      else if (event.key === 'ArrowRight') azimuth -= step;
+      else if (event.key === 'ArrowUp') elevation = clamp(elevation + step, -1.05, 1.05);
+      else if (event.key === 'ArrowDown') elevation = clamp(elevation - step, -1.05, 1.05);
+      else if (event.key === 'Home') {
+        azimuth = 0;
+        elevation = 0.42;
+      } else return;
+      event.preventDefault();
+    });
+
+    requestAnimationFrame(draw);
+  }
+</script>

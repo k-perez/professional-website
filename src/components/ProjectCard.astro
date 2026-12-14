@@ -1,0 +1,801 @@
+---
+import Frame from './Frame.astro';
+import EclipseSchematic from './EclipseSchematic.astro';
+import OrbitSchematic from './OrbitSchematic.astro';
+import NodSchematic from './NodSchematic.astro';
+import ParkesBeams from './ParkesBeams.astro';
+import PointingMovie from './PointingMovie.astro';
+
+const { project, variant = 'full', eager = false, labelId = `tab-${project.slug}`, blurb, back, arrow = false } = Astro.props;
+const teaserSummary = blurb ?? (Array.isArray(project.summary) ? project.summary.join(' ') : project.summary);
+const href = `/projects#${project.slug}`;
+const subs = project.also?.length
+  ? [
+      { slug: project.slug, label: project.title },
+      ...project.also.map((item) => ({
+        slug: item.slug,
+        label: item.tab && item.tab !== project.tab ? item.tab : item.title,
+      })),
+    ]
+  : [];
+---
+
+{
+  variant === 'teaser' ? (
+    arrow && (project.orbitSchematic || project.nodSchematic || project.beamSchematic) ? (
+      <div class="teaser teaser-orbit-row">
+        <a class="teaser-row teaser-row-link" href={href}>
+          <span class="teaser-row-copy">
+            <p class="eyebrow">{project.kicker}</p>
+            <h3>{project.title}</h3>
+            <p>{teaserSummary}</p>
+            <p class="meta">
+              {project.status && <span>{project.status}</span>}
+              <span>{project.years}</span>
+            </p>
+          </span>
+          <span class="teaser-arrow" aria-hidden="true">→</span>
+        </a>
+        {project.orbitSchematic && <OrbitSchematic />}
+        {project.nodSchematic && <NodSchematic />}
+        {project.beamSchematic && <ParkesBeams compact />}
+      </div>
+    ) : arrow ? (
+      <a class="teaser teaser-row" href={href}>
+        <span class="teaser-row-copy">
+          <p class="eyebrow">{project.kicker}</p>
+          <h3>{project.title}</h3>
+          <p>{teaserSummary}</p>
+          <p class="meta">
+            {project.status && <span>{project.status}</span>}
+            <span>{project.years}</span>
+          </p>
+        </span>
+        <span class="teaser-arrow" aria-hidden="true">→</span>
+      </a>
+    ) : (
+      <a class="teaser" href={href}>
+        <p class="eyebrow">{project.kicker}</p>
+        <h3>{project.title}</h3>
+        <p>{teaserSummary}</p>
+        <p class="meta">
+          {project.status && <span>{project.status}</span>}
+          <span>{project.years}</span>
+        </p>
+      </a>
+    )
+  ) : (
+    <article
+      class:list={['project', 'project-panel', 'project-detail', subs.length && 'has-subtabs']}
+      id={project.slug}
+      role="tabpanel"
+      aria-labelledby={labelId}
+      tabindex="0"
+    >
+      <div class:list={['project-subpanel', subs.length && 'is-active']} data-subpanel={project.slug}>
+      {
+        !project.sections && !project.figuresLast && !project.imageAfterDescription && project.images?.length > 0 && (
+          <div class="gallery">
+            {project.images.map((image, index) => (
+              <Frame image={image} eager={eager && index === 0} />
+            ))}
+          </div>
+        )
+      }
+      <div class="project-copy">
+        {
+          back && (
+            <a class="project-back" href={back.href} aria-label={`Back to ${back.label}`}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M10.2 2.4 4.6 8l5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Back
+            </a>
+          )
+        }
+        <p class="eyebrow">{project.kicker}</p>
+        <h2>{project.title}</h2>
+        {
+          !project.hideMeta && (
+            <p class="meta">
+              <span class="project-role">
+                {project.roleHighlight ? (
+                  <><strong class="project-role-highlight">{project.roleHighlight}</strong>{project.role.slice(project.roleHighlight.length)}</>
+                ) : project.role}
+              </span>
+              <span>{project.years}</span>
+              {project.status && project.status !== project.years && <span>{project.status}</span>}
+            </p>
+          )
+        }
+        {(Array.isArray(project.summary) ? project.summary : [project.summary]).map((paragraph) => {
+          const term = project.summaryCode ?? project.summaryItalic;
+          const Tag = project.summaryCode ? 'code' : 'em';
+          const index = term ? paragraph.indexOf(term) : -1;
+          return (
+            <p>{index < 0 ? paragraph : <>{paragraph.slice(0, index)}<Tag>{term}</Tag>{paragraph.slice(index + term.length)}</>}</p>
+          );
+        })}
+        {project.beamSchematic && <ParkesBeams />}
+        {project.paragraphs?.map((paragraph) => (
+          <p>
+            {typeof paragraph === 'string' ? paragraph : paragraph.text}
+            {paragraph.cite && (
+              <>
+                {' '}
+                <a href={paragraph.cite.href} target="_blank" rel="noopener noreferrer">
+                  {paragraph.cite.label}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </>
+            )}
+          </p>
+        ))}
+        {
+          project.linksAfterIntro && project.links?.length > 0 && (
+            <p class="text-links">
+              {project.links.map((link) => {
+                const external = /^https?:\/\//.test(link.href);
+                return (
+                  <a href={link.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+                    {link.bold ? <strong>{link.label}</strong> : link.label}
+                    {external && <span class="sr-only"> (opens in a new tab)</span>}
+                  </a>
+                );
+              })}
+            </p>
+          )
+        }
+        {
+          project.videoFirst && project.video && !project.sections?.some((section) => section.figureSwitch) && (
+            <figure class="video video-native">
+              <video
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                poster={project.video.poster}
+                width={project.video.width}
+                height={project.video.height}
+              >
+                <source src={project.video.src} type="video/mp4" />
+              </video>
+              <figcaption>{project.video.caption}</figcaption>
+            </figure>
+          )
+        }
+        {
+          project.sections?.map((section) => (
+            section.imageAside ? (
+              <div class="followup text-aside">
+                <div class="text-aside-copy">
+                  <h3>{section.heading}</h3>
+                  {section.paragraphs?.map((paragraph) => (
+                    <p>{typeof paragraph === 'string'
+                      ? paragraph.split('`').map((part, index) => index % 2 === 0 ? part : <code>{part}</code>)
+                      : paragraph.text}</p>
+                  ))}
+                  {section.aside && (
+                    <>
+                      <h3>{section.aside.heading}</h3>
+                      {section.aside.paragraphs?.map((paragraph) => (
+                        <p>{paragraph}</p>
+                      ))}
+                    </>
+                  )}
+                </div>
+                {section.images?.[0] && <Frame image={section.images[0]} />}
+              </div>
+            ) : (
+            <div class="followup">
+              <h3>{section.heading}</h3>
+              {
+                section.intro?.map((paragraph) => (
+                  <p>{typeof paragraph === 'string' ? paragraph : paragraph.text}</p>
+                ))
+              }
+              {
+                section.video && (
+                  <figure class="video video-native video-wide">
+                    <video
+                      controls
+                      muted
+                      playsinline
+                      preload="metadata"
+                      poster={section.video.poster}
+                      width={section.video.width}
+                      height={section.video.height}
+                    >
+                      <source src={section.video.src} type="video/mp4" />
+                    </video>
+                    <figcaption>{section.video.caption}</figcaption>
+                  </figure>
+                )
+              }
+              {
+                section.rows?.map((row) => (
+                  <div class="result-row">
+                    <p>{row.text}</p>
+                    {row.image && <Frame image={row.image} />}
+                  </div>
+                ))
+              }
+              {
+                section.figureSwitch && (
+                  <div class="gallery gallery-pair">
+                    <div class="figure-switch">
+                      <div class="figure-switch-tabs" role="group" aria-label="View of this field">
+                        <input type="radio" name={`${project.slug}-view`} id={`${project.slug}-image`} checked />
+                        <label for={`${project.slug}-image`}>Image</label>
+                        <input type="radio" name={`${project.slug}-view`} id={`${project.slug}-sequence`} />
+                        <label for={`${project.slug}-sequence`}>Movie</label>
+                      </div>
+                      <div class="figure-switch-panel figure-switch-image">
+                        <Frame image={section.figureSwitch.image} />
+                      </div>
+                      <div class="figure-switch-panel figure-switch-sequence">
+                        <figure class="video video-native">
+                          <video
+                            controls
+                            muted
+                            playsinline
+                            preload="metadata"
+                            poster={section.figureSwitch.video.poster}
+                            width={section.figureSwitch.video.width}
+                            height={section.figureSwitch.video.height}
+                          >
+                            <source src={section.figureSwitch.video.src} type="video/mp4" />
+                          </video>
+                          <figcaption>{section.figureSwitch.video.caption}</figcaption>
+                        </figure>
+                      </div>
+                    </div>
+                    {section.beside && <Frame image={section.beside} />}
+                  </div>
+                )
+              }
+              {
+                section.paragraphs?.map((paragraph) => (
+                  typeof paragraph !== 'string' && paragraph.items ? (
+                    <ul>
+                      {paragraph.items.map((item) => (
+                        <li>{typeof item === 'string' ? item : <><strong>{item.label}</strong> {item.text}</>}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                  <p>
+                    {typeof paragraph === 'string' ? (
+                      paragraph.split('`').map((part, index) => {
+                        if (index % 2 === 0) return part;
+                        const codeLink = section.codeLinks?.[part];
+                        return codeLink ? <a href={codeLink}><code>{part}</code></a> : <code>{part}</code>;
+                      })
+                    ) : paragraph.parts ? (
+                      paragraph.parts.map((part) => {
+                        if (typeof part === 'string') return part;
+                        const Tag = part.tag;
+                        return <Tag>{part.text}</Tag>;
+                      })
+                    ) : paragraph.link ? (
+                      <>
+                        {paragraph.before}
+                        <a href={paragraph.link.href}>{paragraph.link.label}</a>
+                        {paragraph.after}
+                      </>
+                    ) : (
+                      paragraph.text
+                    )}
+                    {paragraph.cite && (
+                      <>
+                        {' '}
+                        <a href={paragraph.cite.href} target="_blank" rel="noopener noreferrer">
+                          {paragraph.cite.label}
+                          <span class="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      </>
+                    )}
+                  </p>
+                  )
+                ))
+              }
+              {
+                section.links?.length > 0 && (
+                  <p class="text-links">
+                    {section.links.map((link) => (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer">
+                        {link.label}
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    ))}
+                  </p>
+                )
+              }
+              {section.pairMovie && section.movie ? (
+                <div class="survey-pair">
+                  <PointingMovie movie={section.movie} />
+                  {section.images?.map((image) => (
+                    <Frame image={image} />
+                  ))}
+                </div>
+              ) : (
+                section.movie && <PointingMovie movie={section.movie} />
+              )}
+              {section.schematic === 'j0212-eclipse' && <EclipseSchematic />}
+              {section.pairMovie ? null : section.figureTrio && section.images?.length ? (
+                <div class="gallery gallery-after gallery-trio">
+                  {section.images.map((image) => (
+                    <Frame image={image} />
+                  ))}
+                </div>
+              ) : section.pairMovie ? null : section.pairLead && section.images?.length > 1 ? (
+                <div class="gallery gallery-after gallery-lead-pair">
+                  {section.images.map((image) => (
+                    <Frame image={image} />
+                  ))}
+                </div>
+              ) : section.pairFigures && section.images?.length ? (
+                <div class="gallery gallery-after gallery-duo">
+                  {section.images.map((image) => (
+                    <Frame image={image} />
+                  ))}
+                </div>
+              ) : section.stackFigures && section.images?.length ? (
+                <div class="gallery gallery-after gallery-stack">
+                  {section.images.map((image) => (
+                    <Frame image={image} />
+                  ))}
+                </div>
+              ) : (
+                section.images?.map((image) => (
+                  <Frame image={image} />
+                ))
+              )}
+              {section.rowIntro?.map((paragraph) => (
+                typeof paragraph === 'string' ? (
+                  <p class="row-intro">{paragraph}</p>
+                ) : (
+                  <ul class="row-intro">{paragraph.items.map((item) => <li>{item}</li>)}</ul>
+                )
+              ))}
+              {section.rowImages?.length ? (
+                <div class="gallery gallery-after gallery-row">
+                  {section.rowImages.map((image) => (
+                    <Frame image={image} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            )
+          ))
+        }
+        {
+          project.table && (
+            <figure class="paper-table">
+              <figcaption>{project.table.title}</figcaption>
+              <div class="paper-table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">State</th>
+                      <th scope="col">Exposure (s)</th>
+                      <th scope="col">N<sub>H</sub> (10<sup>20</sup> cm<sup>−2</sup>)</th>
+                      <th scope="col">Γ</th>
+                      <th scope="col">F<sub>X</sub> (10<sup>−13</sup> erg cm<sup>−2</sup> s<sup>−1</sup>)</th>
+                      <th scope="col">χ<sup>2</sup>/dof</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {project.table.groups.map((group) =>
+                      group.rows.map((row, index) => (
+                        <tr>
+                          {index === 0 && (
+                            <th scope="row" rowspan={group.rows.length}>
+                              {group.state}
+                            </th>
+                          )}
+                          {index === 0 && <td rowspan={group.rows.length}>{group.exposure}</td>}
+                          <td>
+                            {row.nh[0]}
+                            {row.nh[1] && (
+                              <span class="uncert">
+                                <span>+{row.nh[1]}</span>
+                                <span>−{row.nh[2]}</span>
+                              </span>
+                            )}
+                          </td>
+                          <td>
+                            {row.gamma[0]}
+                            <span class="uncert">
+                              <span>+{row.gamma[1]}</span>
+                              <span>−{row.gamma[2]}</span>
+                            </span>
+                          </td>
+                          <td>
+                            {row.fx[0]}
+                            <span class="uncert">
+                              <span>+{row.fx[1]}</span>
+                              <span>−{row.fx[2]}</span>
+                            </span>
+                          </td>
+                          <td>{row.chi}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <p>
+                {project.table.note}{' '}
+                <a href={project.table.source.href} target="_blank" rel="noopener noreferrer">
+                  {project.table.source.label}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+            </figure>
+          )
+        }
+        {
+          project.imageAfterDescription && project.images?.length > 0 && (
+            <div class:list={['gallery', 'gallery-after', project.stackFigures && 'gallery-stack']}>
+              {project.images.map((image) => (
+                <Frame image={image} />
+              ))}
+            </div>
+          )
+        }
+        {
+          project.people?.length > 0 && (
+            <div class="interns">
+              {project.peopleHeading && <h3>{project.peopleHeading}</h3>}
+              <ul>
+                {project.people.map((person) => (
+                  <li>
+                    <img src={person.src} alt={person.alt} width="640" height="640" />
+                    <p>
+                      <span class="intern-name">{person.name}</span>
+                      {person.note && <span class="intern-note">{person.note}</span>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              {project.peopleNote && <p class="interns-note">{project.peopleNote}</p>}
+            </div>
+          )
+        }
+        {
+          project.discussion && (
+            <div class="followup">
+              <h3>{project.discussion.heading}</h3>
+              {project.discussion.paragraphs?.map((paragraph) => (
+                <p>
+                  {typeof paragraph === 'string' ? paragraph : paragraph.text}
+                  {paragraph.cite && (
+                    <>
+                      {' '}
+                      <a href={paragraph.cite.href} target="_blank" rel="noopener noreferrer">
+                        {paragraph.cite.label}
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </>
+                  )}
+                </p>
+              ))}
+              {
+                project.discussion.links?.length > 0 && (
+                  <p class="text-links">
+                    {project.discussion.links.map((link) => (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer">
+                        {link.label}
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    ))}
+                  </p>
+                )
+              }
+              {project.discussion.images?.map((image) => (
+                <Frame image={image} />
+              ))}
+            </div>
+          )
+        }
+        {
+          project.pairAfterDiscussion && project.images?.length > 1 && (
+            <div class="gallery gallery-pair">
+              {project.video ? (
+                <div class="figure-switch">
+                  <div class="figure-switch-tabs" role="group" aria-label="View of this field">
+                    <input type="radio" name={`${project.slug}-view`} id={`${project.slug}-image`} checked />
+                    <label for={`${project.slug}-image`}>Image</label>
+                    <input type="radio" name={`${project.slug}-view`} id={`${project.slug}-sequence`} />
+                    <label for={`${project.slug}-sequence`}>Movie</label>
+                  </div>
+                  <div class="figure-switch-panel figure-switch-image">
+                    <Frame image={project.images[0]} />
+                  </div>
+                  <div class="figure-switch-panel figure-switch-sequence">
+                    <figure class="video video-native">
+                      <video
+                        controls
+                        muted
+                        playsinline
+                        preload="metadata"
+                        poster={project.video.poster}
+                        width={project.video.width}
+                        height={project.video.height}
+                      >
+                        <source src={project.video.src} type="video/mp4" />
+                      </video>
+                      <figcaption>{project.video.caption}</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              ) : (
+                <Frame image={project.images[0]} />
+              )}
+              <Frame image={project.images[1]} />
+            </div>
+          )
+        }
+        {
+          project.discussion?.beforeVideo && (
+            <p>
+              {project.discussion.beforeVideo.text}
+              {project.discussion.beforeVideo.cite && (
+                <>
+                  {' '}
+                  <a href={project.discussion.beforeVideo.cite.href} target="_blank" rel="noopener noreferrer">
+                    {project.discussion.beforeVideo.cite.label}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </>
+              )}
+            </p>
+          )
+        }
+        {
+          project.discussion?.video && (
+            <figure class="video video-native video-wide">
+              <video
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                poster={project.discussion.video.poster}
+                width={project.discussion.video.width}
+                height={project.discussion.video.height}
+              >
+                <source src={project.discussion.video.src} type="video/mp4" />
+              </video>
+              <figcaption>{project.discussion.video.caption}</figcaption>
+            </figure>
+          )
+        }
+        {
+          project.video && !project.videoFirst && !project.sections?.some((section) => section.figureSwitch) && !(project.pairAfterDiscussion && project.images?.length > 1) && (
+            <figure class="video video-native">
+              <video
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                poster={project.video.poster}
+                width={project.video.width}
+                height={project.video.height}
+              >
+                <source src={project.video.src} type="video/mp4" />
+              </video>
+              <figcaption>{project.video.caption}</figcaption>
+            </figure>
+          )
+        }
+        {
+          project.followup && (
+            <div class:list={['followup', project.followup.aside && 'followup-aside']}>
+              <div class="followup-copy">
+              <h3>{project.followup.heading}</h3>
+              {project.followup.paragraphs?.map((paragraph) => (
+                <p>
+                  {typeof paragraph === 'string' ? paragraph : paragraph.text}
+                  {paragraph.cite && (
+                    <>
+                      {' '}
+                      <a href={paragraph.cite.href} target="_blank" rel="noopener noreferrer">
+                        {paragraph.cite.label}
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </>
+                  )}
+                </p>
+              ))}
+              {
+                project.followup.person && (
+                  <div class="interns">
+                    <img src={project.followup.person.src} alt="" width="640" height="640" loading="lazy" />
+                    <p>
+                      <span class="intern-name">{project.followup.person.name}</span>
+                      <span class="intern-note">{project.followup.person.note}</span>
+                      {project.followup.person.contribution && (
+                        <span class="intern-note">{project.followup.person.contribution}</span>
+                      )}
+                    </p>
+                  </div>
+                )
+              }
+              {
+                project.followup.links?.length > 0 && (
+                  <p class="text-links">
+                    {project.followup.links.map((link) => (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer">
+                        {link.label}
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    ))}
+                  </p>
+                )
+              }
+              </div>
+              {project.followup.images?.map((image) => (
+                <Frame image={image} />
+              ))}
+            </div>
+          )
+        }
+        {
+          project.details?.length > 0 && (
+            <>
+              {project.notesLabel && <h3>{project.notesLabel}</h3>}
+              <ul class="detail-list">
+                {project.details.map((detail) => (
+                  <li>{detail}</li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+        {
+          project.links?.length > 0 && !project.linksAfterIntro && (
+            <p class="text-links">
+              {project.links.map((link) => {
+                const external = /^https?:\/\//.test(link.href);
+                return (
+                  <a href={link.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+                    {link.label}
+                    {external && <span class="sr-only"> (opens in a new tab)</span>}
+                  </a>
+                );
+              })}
+            </p>
+          )
+        }
+      </div>
+      {
+        project.figuresLast && !project.sections && project.images?.length > 0 && (
+          <div class:list={['gallery', 'gallery-after', project.stackFigures && 'gallery-stack']}>
+            {(project.pairAfterDiscussion ? project.images.slice(2) : project.images).map((image) => (
+              <Frame image={image} />
+            ))}
+          </div>
+        )
+      }
+      </div>
+      {
+        project.also?.map((section) => (
+          <div class="project-also project-subpanel" id={section.slug} data-subpanel={section.slug}>
+            {
+              !section.imageAfterDescription && section.images?.length > 0 && (
+                <div class="gallery">
+                  {section.images.map((image) => (
+                    <Frame image={image} />
+                  ))}
+                </div>
+              )
+            }
+            <div class="project-copy">
+              <p class="eyebrow">{section.kicker}</p>
+              <h2>{section.title}</h2>
+              <p class="meta">
+                <span class="project-role">{section.role}</span>
+                <span>{section.years}</span>
+                {section.status && section.status !== section.years && <span>{section.status}</span>}
+              </p>
+              <p>{section.summary}</p>
+              {
+                section.sections?.length ? (
+                  section.sections.map((block) => (
+                    <div class="followup">
+                      <h3>{block.heading}</h3>
+                      {block.paragraphs?.map((paragraph) => (
+                        <p>
+                          {typeof paragraph === 'string' ? (
+                            paragraph
+                          ) : paragraph.link ? (
+                            <>
+                              {paragraph.before}
+                              <a href={paragraph.link.href}>{paragraph.link.label}</a>
+                              {paragraph.after}
+                            </>
+                          ) : (
+                            paragraph.text
+                          )}
+                        </p>
+                      ))}
+                    </div>
+                  ))
+                ) : (
+                  section.paragraphs?.map((paragraph) => (
+                    <p>
+                      {typeof paragraph === 'string' ? (
+                        paragraph
+                      ) : paragraph.link ? (
+                        <>
+                          {paragraph.before}
+                          <a href={paragraph.link.href}>{paragraph.link.label}</a>
+                          {paragraph.after}
+                        </>
+                      ) : (
+                        paragraph.text
+                      )}
+                    </p>
+                  ))
+                )
+              }
+              {
+                section.imageAfterDescription && section.images?.length > 0 && (
+                  <div class:list={['gallery', 'gallery-after', section.stackFigures && 'gallery-stack']}>
+                    {section.images.map((image) => (
+                      <Frame image={image} />
+                    ))}
+                  </div>
+                )
+              }
+              {
+                section.people?.length > 0 && (
+                  <div class="interns">
+                    {section.peopleHeading && <h3>{section.peopleHeading}</h3>}
+                    <ul>
+                      {section.people.map((person) => (
+                        <li>
+                          <img src={person.src} alt={person.alt} width="640" height="640" />
+                          <p>
+                            <span class="intern-name">{person.name}</span>
+                            {person.note && <span class="intern-note">{person.note}</span>}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                    {section.peopleNote && <p class="interns-note">{section.peopleNote}</p>}
+                  </div>
+                )
+              }
+              {section.notesLabel && <h3>{section.notesLabel}</h3>}
+              {
+                section.details?.length > 0 && (
+                  <ul class="detail-list">
+                    {section.details.map((detail) => (
+                      <li>{detail}</li>
+                    ))}
+                  </ul>
+                )
+              }
+              {
+                section.links?.length > 0 && (
+                  <p class="text-links">
+                    {section.links.map((link) => {
+                      const external = /^https?:\/\//.test(link.href);
+                      return (
+                        <a href={link.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+                          {link.label}
+                          {external && <span class="sr-only"> (opens in a new tab)</span>}
+                        </a>
+                      );
+                    })}
+                  </p>
+                )
+              }
+            </div>
+          </div>
+        ))
+      }
+    </article>
+  )
+}

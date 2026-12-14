@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-hidden="true">
+  <rect width="1600" height="1000" fill="#10141b"/>
+  <g fill="none" stroke="#c4a36a" stroke-width="3" stroke-linecap="round">
+    <path d="M430 690c90 120 650 120 740 0"/>
+    <path d="M800 690V430"/>
+    <path d="M620 690h360"/>
+  </g>
+  <circle cx="800" cy="408" r="16" fill="#c4a36a"/>
+  <g fill="#f4f1eb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="96" y="140" font-size="28" letter-spacing="8">PLACEHOLDER</text>
+    <text x="96" y="186" font-size="22" fill="#c9c2b6">Approved photograph pending</text>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+---
+import '@fontsource/source-serif-4/400.css';
+import '@fontsource/source-serif-4/600.css';
+import '@fontsource/source-sans-3/400.css';
+import '@fontsource/source-sans-3/400-italic.css';
+import '@fontsource/source-sans-3/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site.js';
+
+const {
+  title = 'Karen I. Perez',
+  description,
+  path = Astro.url.pathname,
+} = Astro.props;
+
+const canonical = new URL(path, Astro.site);
+const fullTitle = title === 'Karen I. Perez' ? title : `${title} · Karen I. Perez`;
+
+const sameAs = [site.links.linkedin, site.links.orcid, site.links.seti, site.links.steward].filter(
+  Boolean,
+);
+if (site.links.github) sameAs.push(site.links.github);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Karen Isabel Perez',
+  alternateName: 'Karen I. Perez',
+  jobTitle: 'William J. Welch Postdoctoral Fellow',
+  url: site.url,
+  sameAs,
+  affiliation: [
+    { '@type': 'Organization', name: 'SETI Institute' },
+    { '@type': 'Organization', name: 'Steward Observatory, University of Arizona' },
+  ],
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Columbia University' },
+    { '@type': 'CollegeOrUniversity', name: 'Cornell University' },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="author" content="Karen I. Perez" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <meta name="generator" content={Astro.generator} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script src="../scripts/nav.js"></script>
+  </body>
+</html>

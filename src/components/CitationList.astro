@@ -1,0 +1,33 @@
+---
+const { items } = Astro.props;
+---
+
+<ol class="citations">
+  {
+    items.map((item) => (
+      <li>
+        <span class="cite-year">{item.year}</span>
+        <p>
+          <span class="cite-authors">{item.authors}</span>{' '}
+          <cite>{item.title}</cite>. <span class="cite-venue">{item.venue}</span>
+          {item.href && (
+            <>
+              {' '}
+              <a href={item.href} target="_blank" rel="noopener noreferrer">
+                {item.href.includes('arxiv.org') ? 'arXiv' : 'DOI'}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </>
+          )}
+          {item.project && (
+            <>
+              {' '}
+              <a href={item.project}>Project</a>
+            </>
+          )}
+          {item.note && <strong class="cite-note">* {item.note}</strong>}
+        </p>
+      </li>
+    ))
+  }
+</ol>

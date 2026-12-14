@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/site.js';
+
+const bySlug = Object.fromEntries(projects.map((project) => [project.slug, project]));
+
+const tabs = [
+  { id: 'ata-imaging', label: 'GPU Imaging' },
+  {
+    id: 'binary-pulsars',
+    label: 'Binary Pulsars',
+    members: ['redback-j0212', 'j0523'],
+    intro:
+      "I studied redbacks—compact binary systems where a fast-spinning neutron star orbits a companion star whose outflow can obscure the pulsar's radio emission. During my PhD, I led the radio observations that discovered the redback pulsar PSR J0212+5321 and analyzed X-ray and ultraviolet flares from the redback candidate 1FGL J0523.5−2529. Across both projects, I combined multi-wavelength observations to determine when these systems are detectable and what physical processes drive their changing emission.",
+  },
+  { id: 'cco-timing', label: 'Neutron Star Timing' },
+  { id: 'galactic-center-pulsars', label: 'Galactic Center Pulsars' },
+  {
+    id: 'technosignature-searches',
+    label: 'Technosignature Searches',
+    members: ['galactic-center-seti', 'gbt-narrowband-continuation', 'srt-survey', 'parkes-plane'],
+    intro:
+      'Through my work with Breakthrough Listen, I have designed observing campaigns and searched radio telescope data for narrowband signals that could represent technosignatures. A central challenge in these searches is distinguishing a true astrophysical or extraterrestrial signal on the sky from terrestrial radio-frequency interference (RFI). The projects below highlight how I tackled this problem across different facilities, frequency bands, and spatial-filtering strategies.',
+    blurbs: {
+      'galactic-center-seti':
+        'I designed the observing strategy across Green Bank and Parkes and led the published 1–8 GHz narrowband search, using paired on- and off-target sky pointings to separate candidate signals from terrestrial interference.',
+      'gbt-narrowband-continuation':
+        'I mentored an undergraduate researcher on a dedicated narrowband search of Green Bank Telescope X-band (8–12 GHz) Galactic Center observations, extending our search sensitivity to higher frequencies beyond the initial survey paper.',
+      'srt-survey':
+        'I designed the Galactic Center pointing strategy and led the narrowband technosignature analysis at 6.5 and 18 GHz—pushing searches into higher-frequency bands less crowded by terrestrial interference.',
+      'parkes-plane':
+        'I led the Parkes 21 cm multibeam analysis and used synthetic signal injections to quantify how effectively we can reject localized interference by comparing detections across all 13 receiver beams simultaneously.',
+    },
+  },
+  {
+    id: 'tart-installation',
+    label: 'TART Installation',
+    members: ['tart-hat-creek', 'tart-madagascar'],
+    intro:
+      'I am leading a Transient Array Radio Telescope (TART) installation at the Hat Creek Radio Observatory, building on hands-on deployment experience from an international TART installation workshop at the University of Antananarivo in Madagascar. TART is an open-source, 24-element all-sky radio interferometer designed for continuous transient monitoring and interferometric imaging research.',
+  },
+];
+
+const projectFor = (slug) => {
+  const project = bySlug[slug];
+  if (!project) throw new Error(`Missing project ${slug}`);
+  return project;
+};
+
+const groups = tabs.filter((tab) => tab.members);
+
+const cardSlugs = [
+  'ata-imaging',
+  'redback-j0212',
+  'j0523',
+  'cco-timing',
+  'galactic-center-pulsars',
+  'galactic-center-seti',
+  'gbt-narrowband-continuation',
+  'srt-survey',
+  'parkes-plane',
+  'tart-hat-creek',
+  'tart-madagascar',
+];
+
+const cards = cardSlugs.map(projectFor);
+
+const subnav = cards.flatMap((project) => {
+  if (!project.also?.length) return [];
+  return [
+    {
+      parent: project.slug,
+      label: project.tab,
+      items: [
+        { slug: project.slug, label: project.title },
+        ...project.also.map((item) => ({
+          slug: item.slug,
+          label: item.tab && item.tab !== project.tab ? item.tab : item.title,
+        })),
+      ],
+    },
+  ];
+});
+
+const groupFor = (slug) => groups.find((group) => group.members.includes(slug));
+---
+
+<BaseLayout
+  title="Projects"
+  description="Projects by Karen I. Perez: a PyTorch CUDA imaging pipeline for the Allen Telescope Array, a TART installation on site at Hat Creek, and pulsar searches."
+>
+  <PageHeader title="Projects" compact />
+  <div class="page-section">
+    <div class="project-browser">
+      <div class="project-tablist" role="tablist" aria-label="Projects">
+        {
+          tabs.map((tab, index) => (
+            <a
+              class="project-tab"
+              role="tab"
+              id={`tab-${tab.id}`}
+              href={`#${tab.id}`}
+              aria-controls={tab.id}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              data-members={tab.members?.join(' ')}
+            >
+              {tab.label}
+            </a>
+          ))
+        }
+      </div>
+      {
+        subnav.map((group) => (
+          <div class="project-subtabs" role="tablist" aria-label={`Projects in ${group.label}`} data-parent={group.parent}>
+            {group.items.map((item, index) => (
+              <a
+                class="project-subtab"
+                role="tab"
+                id={`subtab-${item.slug}`}
+                href={`#${item.slug}`}
+                aria-controls={item.slug}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                tabindex={index === 0 ? 0 : -1}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        ))
+      }
+      <ProjectCard project={projectFor('ata-imaging')} eager />
+      {
+        groups.map((group) => (
+          <article
+            class="project project-panel"
+            id={group.id}
+            role="tabpanel"
+            aria-labelledby={`tab-${group.id}`}
+            tabindex="0"
+          >
+            <p>{group.intro}</p>
+            <div class="project-group">
+              {group.members.map((slug) => (
+                <ProjectCard
+                  project={projectFor(slug)}
+                  variant="teaser"
+                  blurb={group.blurbs?.[slug]}
+                  arrow
+                />
+              ))}
+            </div>
+          </article>
+        ))
+      }
+      {cards.slice(1).map((project) => {
+        const group = groupFor(project.slug);
+        return (
+          <ProjectCard
+            project={project}
+            labelId={group ? `tab-${group.id}` : undefined}
+            back={group ? { href: `#${group.id}`, label: group.label } : undefined}
+          />
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
+
+<script src="../scripts/project-tabs.js"></script>

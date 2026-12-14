@@ -1,0 +1,48 @@
+---
+import { site } from '../data/site.js';
+import BrandIcon from './BrandIcon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <p class="footer-name">Karen I. Perez</p>
+      <p>William J. Welch Postdoctoral Fellow, SETI Institute</p>
+      <p>Visiting Postdoctoral Scholar, Steward Observatory</p>
+      <p>Visiting Scholar, Breakthrough Listen</p>
+    </div>
+    <div class="footer-links">
+      <ul>
+        <li>
+          <a class="with-icon" href={site.links.linkedin} rel="me noopener noreferrer" target="_blank">
+            <BrandIcon name="linkedin" />
+            <span>LinkedIn</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="with-icon" href={site.links.orcid} rel="me noopener noreferrer" target="_blank">
+            <BrandIcon name="orcid" />
+            <span>ORCID</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        {
+          site.links.github && (
+            <li>
+              <a class="with-icon" href={site.links.github} rel="me noopener noreferrer" target="_blank">
+                <BrandIcon name="github" />
+                <span>GitHub</span><span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          )
+        }
+      </ul>
+      <ul>
+        <li><span class="contact-email">{site.email}</span></li>
+        <li><a href={site.cv}>Request my CV</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-note">© {year} Karen I. Perez. All rights reserved.</p>
+</footer>

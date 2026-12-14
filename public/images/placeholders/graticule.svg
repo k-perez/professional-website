@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-hidden="true">
+  <rect width="1600" height="1000" fill="#10141b"/>
+  <g fill="none" stroke="#2a3548" stroke-width="2">
+    <path d="M180 220H1420M180 360H1420M180 500H1420M180 640H1420M180 780H1420"/>
+    <path d="M320 180V840M560 180V840M800 180V840M1040 180V840M1280 180V840"/>
+  </g>
+  <rect x="180" y="180" width="1240" height="660" fill="none" stroke="#c4a36a" stroke-width="2"/>
+  <g fill="#f4f1eb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="96" y="120" font-size="28" letter-spacing="8">PLACEHOLDER</text>
+    <text x="200" y="520" font-size="22" fill="#c9c2b6">Data figure pending — no measurements are shown</text>
+  </g>
+</svg>

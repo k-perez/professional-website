@@ -1,0 +1,61 @@
+---
+const { compact = false } = Astro.props;
+const id = compact ? "parkes-beams-preview" : "parkes-beams";
+
+// Keep the slide's beam numbering on an equilateral triangular grid.
+const rows = [
+  [[13, -1], [12, 1]],
+  [[6, 0]],
+  [[7, -1], [5, 1]],
+  [[8, -2], [1, 0], [11, 2]],
+  [[2, -1], [4, 1]],
+  [[3, 0]],
+  [[9, -1], [10, 1]],
+];
+const rfiOrder = [12, 6, 7, 8];
+const spacing = 24;
+const radius = 9.3;
+const pad = 4;
+const columnSpacing = spacing * Math.sqrt(3) / 2;
+const centerX = 2 * columnSpacing + radius + pad;
+const centerY = 1.5 * spacing + radius + pad;
+const placed = rows.flatMap((row, index) => row.map(([n, column]) => ({
+  n,
+  cx: centerX + column * columnSpacing,
+  cy: centerY + (index - 3) * spacing / 2,
+  step: rfiOrder.indexOf(n),
+})));
+---
+
+<figure class="beam-schematic">
+  <div class="beam-stage">
+    <svg viewBox={`0 0 ${2 * centerX} ${2 * centerY}`} role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <title id={`${id}-title`}>Thirteen Parkes beams</title>
+      <desc id={`${id}-desc`}>
+        Thirteen circles in the Parkes multibeam footprint, numbered 1 through 13. Lightning marks appear in beams 12, 6, 7, and 8 to illustrate a signal in several beams at once, which this search treats as radio-frequency interference.
+      </desc>
+      {
+        placed.map(({ n, cx, cy, step }) => (
+          <g>
+            <circle cx={cx} cy={cy} r={radius} />
+            {step >= 0 && (
+              <g
+                class={`beam-signal beam-signal-${step}`}
+                transform={`translate(${cx} ${cy - 3.8})`}
+                aria-hidden="true"
+              >
+                <path d="M-0.15 -4.15 L2.7 -0.75 L0.75 -0.75 L1.85 4.15 L-2.7 0.25 L-0.55 0.25 Z" />
+              </g>
+            )}
+            <text class="beam-num" x={cx} y={cy + 2.4}>
+              {n}
+            </text>
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  {!compact && <figcaption>
+    The 13 beams of the Parkes 21 cm multibeam receiver. The marks appear in beams 12, 6, 7, and 8. A signal in several beams at once is treated as radio-frequency interference.
+  </figcaption>}
+</figure>

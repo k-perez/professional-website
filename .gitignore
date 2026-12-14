@@ -1,0 +1,42 @@
+# build output
+dist/
+build/
+.next/
+out/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env*
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# private source documents
+/private/
+
+# Raw working files stored alongside the website
+/*.[pP][dD][fF]
+/*.[pP][pP][tT][xX]
+/*.[mM][oO][vV]
+/*.[mM][pP]4
+/*.[jJ][pP][gG]
+/*.[jJ][pP][eE][gG]
+/*.[hH][eE][iI][cC]
+/Caminos Cientificos video/
+/Radio telescope pics/
+/TART Madagascar Install pics/
+/TART at ATA pics/

@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandIcon from '../components/BrandIcon.astro';
+import { site } from '../data/site.js';
+---
+
+<BaseLayout
+  title="About"
+  description="Biography, education, and contact information for Karen I. Perez, William J. Welch Postdoctoral Fellow at the SETI Institute."
+>
+  <div class="about">
+    <h1>About</h1>
+
+    <div class="about-intro">
+      <div class="about-side">
+        <!-- Original: IMG_3782.JPG -->
+        <figure class="about-portrait">
+          <img
+            src="/images/portrait/headshot.jpg"
+            alt="Karen I. Perez in a studio portrait, wearing a dark blue blazer."
+            width="1600"
+            height="1066"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+        <section class="about-education">
+          <h2>Education</h2>
+          <ul class="about-list">
+            <li><span class="about-name">Ph.D. in Astronomy</span>, Columbia University, 2025</li>
+            <li><span class="about-name">B.A. in Astrophysics</span>, Cornell University, 2019</li>
+          </ul>
+        </section>
+      </div>
+      <div class="about-copy">
+        <p>
+          I’m a radio astronomer and computational astrophysicist. My work spans scientific computing, signal processing, instrumentation, and technology development. I am currently the William J. Welch Postdoctoral Fellow at the <a href={site.links.seti} target="_blank" rel="noopener noreferrer"><strong>SETI Institute</strong><span class="sr-only"> (opens in a new tab)</span></a>, a visiting postdoctoral scholar at <a href={site.links.steward} target="_blank" rel="noopener noreferrer"><strong>Steward Observatory</strong><span class="sr-only"> (opens in a new tab)</span></a>, and a visiting scholar at the <a href="https://breakthroughlisten.physics.ox.ac.uk/people" target="_blank" rel="noopener noreferrer"><strong>University of Oxford with Breakthrough Listen</strong><span class="sr-only"> (opens in a new tab)</span></a>.
+        </p>
+        <p>
+          My current work focuses on developing a <a href="/projects#ata-imaging">real-time, GPU-accelerated imaging and signal detection pipeline</a> for the Allen Telescope Array using PyTorch and CUDA. I also lead the installation and commissioning of a <a href="/projects#tart-hat-creek">24-element radio interferometer</a> at the Hat Creek Radio Observatory, overseeing hardware integration, RFI mitigation, equipment procurement, budget management, and project coordination. I serve on the steering committee of <a href="/leadership">NASA’s Technosignatures Study Analysis Group (SAG 25)</a> and co-lead Working Group 2.
+        </p>
+        <p><a href="/projects"><strong>Explore my projects →</strong></a></p>
+
+        <section class="about-block">
+          <h2>Broader Interests</h2>
+          <p>
+            My broader interests lie in space science, exploration, and aerospace technology—particularly remote sensing, space domain awareness, spacecraft navigation (including pulsar-based navigation), mission design and development, lunar farside observatories, and autonomous scientific systems. I enjoy working at the intersection of science and engineering and exploring how advances in high-performance computing and AI can accelerate scientific discovery across disciplines. One of the scientific questions that continues to fascinate me is whether intelligent life exists beyond Earth.
+          </p>
+        </section>
+
+        <section class="about-block">
+          <h2>Background</h2>
+          <p>
+            I earned my Ph.D. in astronomy at Columbia University and my bachelor's degree in astrophysics at Cornell University. Across my doctoral and undergraduate research, I also held appointments at NASA’s Marshall Space Flight Center and the Berkeley SETI Research Center with Breakthrough Listen. My research spans multiwavelength astronomy (radio, X-ray, and optical), with a focus on compact objects, time-domain astrophysics, binary orbital modeling, and computational searches for pulsars and technosignatures. I have led multi-observatory research campaigns, processed and analyzed over 100 TB of radio astronomy data using high-performance computing, and discovered the millisecond pulsar <a href="/projects#redback-j0212">PSR J0212+5321</a>. I also contribute to the science case for the proposed <a href="https://lft3.space/" target="_blank" rel="noopener noreferrer">Lunar Farside Transients and Technology Telescope (LFT3)<span class="sr-only"> (opens in a new tab)</span></a>.
+          </p>
+          <p>
+            Beyond my own research, I have mentored ten students from U.S. and international universities, including through undergraduate thesis supervision, and chaired scientific sessions at international conferences. I also review applications for the Breakthrough Listen internship program and the Scholars Equity Network Changemaker program, and serve as an interviewer for The Gates Scholarship.
+          </p>
+          <p>
+            As a first-generation Mexican American scientist bilingual in Spanish and English, I founded <a href="/caminos-cientificos/"><em>Caminos Científicos</em></a> to bring Spanish-language science career talks and hands-on STEM activities to students and families in Tucson.
+          </p>
+          <p>
+            Follow <a href={site.links.caminosInstagram} target="_blank" rel="noopener noreferrer"><strong>@caminoscientificos</strong><span class="sr-only"> (opens in a new tab)</span></a>.
+          </p>
+        </section>
+        <p class="about-reach">
+          <span class="contact-email"><strong>Email:</strong> {site.email}</span>
+          <a class="with-icon" href={site.links.linkedin} rel="me noopener noreferrer" target="_blank">
+            <BrandIcon name="linkedin" />
+            <span>LinkedIn</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a href={site.cv}>Request my CV</a>
+        </p>
+      </div>
+    </div>
+
+    <section class="about-honors-panel">
+      <div class="about-honors-main">
+        <div>
+          <h2>Selected Honors and Awards</h2>
+          <p>
+            As a first-generation college graduate, I am proud to be a Gates Millennium Scholar and grateful to the Gates Millennium Scholars Program and the Hispanic Scholarship Fund for supporting my path to a Ph.D.
+          </p>
+        </div>
+        <ul class="about-list about-honors">
+        <li class="about-honor">
+          <span class="about-honor-year">2026</span>
+          <span class="about-honor-body">
+            <span class="about-name">Scholars Equity Network Changemaker</span>
+            <span class="about-honor-note">Grant funding supporting <a href="/caminos-cientificos/"><em>Caminos Científicos</em></a>.</span>
+          </span>
+        </li>
+        <li class="about-honor">
+          <span class="about-honor-year">2023–2025</span>
+          <span class="about-name">National Osterbrock Leadership Fellow</span>
+        </li>
+        <li class="about-honor">
+          <span class="about-honor-year">2015–2025</span>
+          <span class="about-name"><a href="https://gmsp.org/" target="_blank" rel="noopener noreferrer">Gates Millennium Scholar<span class="sr-only"> (opens in a new tab)</span></a></span>
+        </li>
+        <li class="about-honor">
+          <span class="about-honor-year">2020</span>
+          <span class="about-name">SETI Forward Award</span>
+        </li>
+        <li class="about-honor">
+          <span class="about-honor-year">2015–2019</span>
+          <span class="about-name">Hispanic Scholarship Fund Scholar</span>
+        </li>
+        </ul>
+      </div>
+      <p class="about-resources">
+        <em>Looking for scholarships and summer research programs for students? Visit <a href="/student-resources/">Student Resources</a>.</em>
+      </p>
+    </section>
+
+    <section class="about-block">
+      <h2>Profiles</h2>
+      <ul class="about-links">
+        <li>
+          <a class="with-icon" href={site.links.github} rel="me noopener noreferrer" target="_blank">
+            <BrandIcon name="github" />
+            <span>GitHub k-perez</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="with-icon" href={site.links.orcid} rel="me noopener noreferrer" target="_blank">
+            <BrandIcon name="orcid" />
+            <span>ORCID 0000-0002-6341-4548</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="with-icon" href={site.links.seti} target="_blank" rel="noopener noreferrer">
+            <BrandIcon name="seti" />
+            <span>SETI Institute</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a class="with-icon" href={site.links.steward} target="_blank" rel="noopener noreferrer">
+            <BrandIcon name="steward" />
+            <span>Steward Observatory</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+const { image, eager = false } = Astro.props;
+---
+
+<figure class:list={['frame', image.wide && 'frame-wide', image.center && 'frame-center']}>
+  <a href={image.src}>
+    <img
+      src={image.src}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  </a>
+  {(image.caption || image.source || image.credit || image.license) && (
+    <figcaption>
+      {image.caption}
+      {image.source && (
+        <>
+          {' '}
+          <a href={image.source.href} target="_blank" rel="noopener noreferrer">{image.source.label}<span class="sr-only"> (opens in a new tab)</span></a>
+        </>
+      )}
+      {image.credit && (
+        <>
+          {' '}
+          <a href={image.credit.href} target="_blank" rel="noopener noreferrer">{image.credit.label}<span class="sr-only"> (opens in a new tab)</span></a>
+        </>
+      )}
+      {image.license && (
+        <>
+          {' '}
+          <a href={image.license.href} target="_blank" rel="noopener noreferrer">{image.license.label}<span class="sr-only"> (opens in a new tab)</span></a>
+        </>
+      )}
+    </figcaption>
+  )}
+</figure>
