@@ -5,12 +5,12 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const isCurrent = (href) => {
   const normalized = href.replace(/\/$/, '') || '/';
-  return pathname === normalized;
+  return pathname === normalized || (normalized === '/' && pathname === '/about');
 };
 ---
 
 <header class="site-header">
-  <a class="wordmark" href="/about">
+  <a class="wordmark" href="/">
     <span class="wordmark-name">Karen I. Perez, Ph.D.</span>
     <span class="wordmark-role">Radio Astronomer &amp; <span class="wordmark-tail">Computational Astrophysicist</span></span>
   </a>

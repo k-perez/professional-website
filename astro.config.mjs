@@ -5,7 +5,8 @@ import { site } from './src/data/site.js';
 
 // https://astro.build/config
 export default defineConfig({
-  // Change site.url in src/data/site.js before deploying.
   site: site.url,
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({ filter: (page) => new URL(page).pathname.replace(/\/$/, '') !== '/about' }),
+  ],
 });

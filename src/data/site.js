@@ -13,9 +13,7 @@
 
 export const site = {
   name: 'Karen I. Perez',
-  // Replace this before Cloudflare Pages goes live. It sets canonical URLs,
-  // Open Graph URLs, the sitemap, and robots.txt.
-  url: 'https://example.com',
+  url: 'https://kareniperez.com',
   email: 'kperez [at] seti [dot] org',
   // The 2026 CV also lists kareniperez@arizona.edu and kip2105@columbia.edu.
   cv: '/request-cv/',
@@ -34,7 +32,7 @@ export const nav = [
   { href: '/projects', label: 'Projects' },
   { href: '/leadership', label: 'Leadership' },
   { href: '/research', label: 'Research' },
-  { href: '/about', label: 'About' },
+  { href: '/', label: 'About' },
   { href: '/media', label: 'In the Media', lines: ['In the', 'Media'] },
   { href: '/student-resources', label: 'Student Resources', lines: ['Student', 'Resources'] },
 ];
